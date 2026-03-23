@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Scholar Portal</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- HEADER -->
+    <header class="dashboard-header">
+
+        <div class="header-content">
+
+            <div class="header-left">
+                <div class="avatar avatar-violet">🎓</div>
+
+                <div class="header-info">
+                    <h1>Welcome, <span th:text="${username}"></span> 👋</h1>
+                    <p>Student Dashboard</p>
+                </div>
+
+            </div>
+
+            <!-- SPRING LOGOUT -->
+
+
+        </div>
+
+<!--        -----profile with avatar------->
+        <a th:href="@{/student/profile}" class="profile-box">
+
+            <div class="avatar">S</div>
+            <div class="name" th:text="${username}">Student Name</div>
+
+        </a>
+
+
+    </header>
+    <div id="menuBtn" class="menu-toggle">
+        ☰
+    </div>
+    <!-- MAIN -->
+    <main class="dashboard-main">
+
+        <!-- STATS -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">Total Tasks</div>
+                <div class="stat-value" id="total-tasks">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Attendance</div>
+                <div class="stat-value" id="attendance-percentage">0%</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Completion Rate</div>
+                <div class="stat-value" id="completion-rate">0%</div>
+            </div>
+
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs-nav">
+            <button class="tab-nav-btn active" onclick="openTaskList()">
+                My Tasks
+            </button>
+            <button class="tab-nav-btn" onclick="switchDashboardTab('attendance')">
+                Attendance
+            </button>
+        </div>
+
+        <!-- TAB CONTENT -->
+        <div th:each="task : ${tasks}" class="card">
+
+            <div class="card-header">
+                <div class="card-title" th:text="${task.title}"></div>
+
+                <!-- PRIORITY -->
+                <div class="badge" th:text="${task.priority}"></div>
+
+                <!-- ✅ STATUS -->
+                <div class="badge"
+                     th:classappend="${task.status == 'SUBMITTED'} ? 'badge-success' :
+                         (${task.status == 'LATE'} ? 'badge-danger' : 'badge-warning')"
+                     th:text="${task.status}">
+                </div>
+                <!-- ✅ ONLY SHOW BUTTON IF NOT SUBMITTED -->
+                <a th:if="${task.status == 'PENDING'}"
+                   th:href="@{'/student/submit-task/' + ${task.id}}"
+                   class="btn btn-success">
+                    Submit
+                </a>
+
+                <!-- ✅ SHOW TEXT AFTER SUBMIT -->
+                <span th:if="${task.status != 'PENDING'}"
+                      style="color: gray; font-weight: bold;">
+                    Already Submitted
+                </span>
+            </div>
+        </div>
+
+        <div id="statusModal" class="modal">
+
+            <div class="modal-content">
+
+                <span class="close-btn" onclick="closeStatus()">✖</span>
+
+                <h2>Submission Status</h2>
+
+                <p>Pending: <span id="pendingCount"></span></p>
+                <p>Submitted: <span id="submittedCount"></span></p>
+                <p>Late: <span id="lateCount"></span></p>
+
+            </div>
+        </div>
+        <div id="attendance-tab" class="tab-panel">
+            <div id="attendance-container"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">your pending assignments</div>
+                <div class="badge badge-high">High Priority</div>
+            </div>
+            <p>Submit ER diagram and schema design.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">upcoming submissions</div>
+                <div class="badge badge-medium">attendance status</div>
+            </div>
+            <p>Implement REST APIs and authentication.</p>
+        </div>
+
+        <div class="charts-grid">
+
+        <div class="attendance-card">
+
+            <h2 class="attendance-title">Attendance Overview</h2>
+
+            <div class="attendance-content">
+
+                <div class="chart-container">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+
+                <div class="attendance-stats">
+
+                    <div class="stat-box">
+                        <h3>Total Classes</h3>
+                        <p id="totalClasses">40</p>
+                    </div>
+
+                    <div class="stat-box present">
+                        <h3>Present</h3>
+                        <p id="presentClasses">34</p>
+                    </div>
+
+                    <div class="stat-box absent">
+                        <h3>Absent</h3>
+                        <p id="absentClasses">6</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+        <div class="activity-card">
+            <h2 class="activity-title">Weekly Activity</h2>
+            <div class="activity-chart">
+                <canvas id="weeklyChart"></canvas>
+            </div>
+        </div>
+</div>
+    </main>
+
+</div>
+
+
+
+<!-- LOAD JS CORRECTLY -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script th:src="@{/js/utils.js}"></script>
+<script th:src="@{/js/student.js}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+     const btn = document.getElementById("menuBtn");
+     const menu = document.getElementById("sideMenu");
+     const overlay = document.getElementById("menuOverlay");
+
+     btn.onclick = function () {
+         menu.classList.toggle("active");
+         overlay.classList.toggle("active");
+     };
+
+     overlay.onclick = function () {
+         menu.classList.remove("active");
+         overlay.classList.remove("active");
+     };
+
+ });
+
+
+
+window.openSubjects = function () {
+
+    fetch("/student/get-my-subjects")
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.length > 0) {
+
+                showSubjectCards(data);
+
+                document.getElementById("subjectSelection").style.display = "none";
+                document.getElementById("subjectCards").style.display = "block";
+
+            } else {
+
+                document.getElementById("subjectSelection").style.display = "block";
+                document.getElementById("subjectCards").style.display = "none";
+            }
+
+            document.getElementById("subjectsModal").style.display = "flex";
+        })
+        .catch(err => console.error(err));
+};
+
+window.closeSubjectModal = function () {
+    document.getElementById("subjectsModal").style.display = "none";
+};
+
+window.saveSubjects = function () {
+
+    let checkboxes = document.querySelectorAll(".subjectCheckbox:checked");
+    let selectedIds = [];
+
+    checkboxes.forEach(cb => {
+        selectedIds.push(cb.value);
+    });
+
+    fetch("/student/save-subjects", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(selectedIds)
+    })
+    .then(res => res.text())
+    .then(() => {
+
+        return fetch("/student/get-my-subjects");
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        showSubjectCards(data);
+
+        document.getElementById("subjectSelection").style.display = "none";
+        document.getElementById("subjectCards").style.display = "block";
+    });
+};
+
+function showSubjectCards(subjects) {
+
+    let container = document.getElementById("subjectCardContainer");
+    container.innerHTML = "";
+
+    subjects.forEach(sub => {
+
+        let card = document.createElement("div");
+        card.className = "subject-card";
+
+        card.innerHTML = `
+            <h3>${sub.name}</h3>
+            <p><b>Faculty:</b> ${sub.faculty ? sub.faculty.name : 'N/A'}</p>
+        `;
+
+        container.appendChild(card);
+    });
+}
+
+
+
+
+
+</script>
+<div id="sideMenu" class="side-menu">
+
+    <a href="#">
+        <span class="menu-icon">🏠</span>
+        <span class="menu-text">Home</span>
+    </a>
+    <a href="javascript:void(0)" onclick="openSubjects()">
+        <span class="menu-icon">📘</span>
+        <span class="menu-text">Subjects</span>
+    </a>
+    <a href="#">
+        <span class="menu-icon">📚</span>
+        <span class="menu-text">My Tasks</span>
+    </a>
+
+    <a href="#">
+        <span class="menu-icon">📊</span>
+        <span class="menu-text">Attendance</span>
+    </a>
+
+
+
+    <form th:action="@{/logout}" method="post">
+        <span class="menu-icon">📊</span>
+        <button class="menu-text" style="background:none;border:none;color:white;">
+            🚪 Logout
+        </button>
+    </form>
+</div>
+<div id="menuOverlay" class="menu-overlay"></div>
+
+
+<!-- ---------;subject modallll------->
+        <div id="subjectsModal" class="modal">
+            <div class="modal-content">
+
+                <span class="close-btn" onclick="closeSubjectModal()">✖</span>
+
+                <h2>My Enrolled Subjects</h2>
+
+                <!-- ✅ FIRST TIME SELECTION -->
+                <div id="subjectSelection">
+
+                    <div th:each="sub : ${subjects}" class="student-item">
+                        <label class="student-row">
+                            <input type="checkbox"
+                                   class="subjectCheckbox"
+                                   th:value="${sub.id}">
+                            <span th:text="${sub.name}"></span>
+                        </label>
+                    </div>
+
+                    <br>
+
+                    <button onclick="saveSubjects()" class="btn btn-primary">
+                        Save Subjects
+                    </button>
+                </div>
+
+                <!-- ✅ AFTER SAVE (CARD UI LIKE YOUR IMAGE) -->
+                <div id="subjectCards" style="display:none;">
+
+                    <div class="card-grid" id="subjectCardContainer"></div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div id="taskListModal" class="modal">
+
+    <div class="modal-content">
+
+        <span class="close-btn" onclick="closeTaskList()">✖</span>
+
+        <h2>My Tasks</h2>
+
+        <div id="taskListContainer">
+            <!-- tasks will come here -->
+        </div>
+
+    </div>
+
+</div>
+<div id="taskNotification" class="notification" th:if="${latestTask != null}">
+
+    <span class="close-btn" onclick="closeNotification()">✖</span>
+
+    <h3>📢 New Task Assigned</h3>
+
+    <p th:text="${latestTask.title}"></p>
+
+</div>
+
+</body>
+</html>

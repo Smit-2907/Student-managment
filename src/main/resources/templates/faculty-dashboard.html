@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - Scholar Portal</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div th:if="${param.taskSuccess}" id="successMessage" class="success-box">
+    ✅ Task assigned successfully!
+    <button onclick="closeSuccess()">OK</button>
+</div>
+
+<div class="dashboard">
+
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="avatar avatar-emerald">👨‍🏫</div>
+                <div class="header-info">
+                    <h1>Welcome, <span th:text="${username}"></span> 👋</h1>
+                    <p>Faculty Dashboard</p>
+                </div>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-ghost">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="dashboard-main">
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value" id="total-students">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Tasks</div>
+                <div class="stat-value" id="total-tasks">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Attendance</div>
+                <div class="stat-value" id="total-attendance">0</div>
+            </div>
+        </div>
+
+        <div class="tabs-nav">
+            <button class="tab-nav-btn active" onclick="switchFacultyTab('tasks')">Tasks</button>
+            <button class="tab-nav-btn" onclick="switchFacultyTab('students')">Students</button>
+
+            <button class="tab-nav-btn" onclick="switchFacultyTab('attendance')">Attendance</button>
+        </div>
+
+        <!-- SUBMISSION MODAL -->
+        <div id="submissionModal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn" onclick="closeSubmissionModal()">×</span>
+                <h2>Student Submissions</h2>
+                <div id="submissionList"></div>
+            </div>
+        </div>
+
+        <!-- TASK TAB -->
+        <div id="tasks-tab" class="tab-panel active">
+
+            <div style="text-align:right;margin-bottom:20px;">
+                <button class="btn btn-primary" onclick="openCreateTaskModal()">
+                    Create Task
+                </button>
+            </div>
+
+            <!-- YOUR ORIGINAL CARDS (UNCHANGED + BUTTON ADDED) -->
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Database Subject</div>
+                    <div class="badge badge-info">Subject</div>
+                </div>
+
+                <p>View students enrolled in this subject.</p>
+
+                <button class="btn btn-primary"
+                        onclick="viewStudents('Database')">
+                    View Students
+                </button>
+            </div>
+            <div id="studentModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal()">&times;</span>
+                    <h2>Enrolled Students</h2>
+                    <ul id="subjectStudentList"></ul>
+                </div>
+            </div>
+
+<!--                <button onclick="viewSubmissions('Database Assignment')"-->
+<!--                        style="margin-top:10px;padding:6px 12px;background:#4f46e5;color:white;border:none;border-radius:6px;cursor:pointer;">-->
+<!--                    View Submissions-->
+<!--                </button>-->
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Spring Boot Project</div>
+                    <div class="badge badge-medium">Medium Priority</div>
+                </div>
+                <p>Implement REST APIs and authentication.</p>
+
+<!--                <button onclick="viewSubmissions('Spring Boot Project')"-->
+<!--                        style="margin-top:10px;padding:6px 12px;background:#4f46e5;color:white;border:none;border-radius:6px;cursor:pointer;">-->
+<!--                    View Submissions-->
+<!--                </button>-->
+            </div>
+
+
+
+        <div id="students-tab" class="tab-panel">
+            <div id="students-container"></div>
+        </div>
+
+        <div id="attendance-tab" class="tab-panel">
+            <div style="text-align:right;margin-bottom:20px;">
+                <button class="btn btn-success" onclick="openAttendanceModal()">
+                    Mark Attendance
+                </button>
+            </div>
+            <div id="attendance-container"></div>
+        </div>
+
+        <!-- ✅ MONITORING PANEL -->
+        <div id="monitor-tab" class="tab-panel">
+
+            <div class="card">
+
+                <div class="card-header">
+                    <div class="card-title">📊 Task Monitoring Panel</div>
+                </div>
+
+                <!-- Task Selector -->
+                <select id="taskSelector"
+                        onchange="loadSubmissions()"
+                        style="margin:15px 0;padding:8px;border-radius:6px;">
+
+                    <option value="">-- Select Task --</option>
+
+                    <option th:each="task : ${tasks}"
+                            th:value="${task.title}"
+                            th:text="${task.title}">
+                    </option>
+
+                </select>
+
+                <!-- Summary -->
+                <div id="summaryBox" style="margin-bottom:15px;font-weight:500;"></div>
+
+                <!-- Student List -->
+                <div id="monitorList"></div>
+
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- TASK MODAL -->
+<div id="taskModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeTaskModal()">&times;</span>
+
+        <h2>Create Task</h2>
+
+        <form action="/faculty/assign-task" method="post">
+
+            <input type="text" name="title" placeholder="Task Title" required>
+            <textarea name="description" placeholder="Task Description"></textarea>
+            <input type="date" name="deadline" required>
+
+            <select name="priority">
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+            </select>
+
+            <h4>Assign To</h4>
+
+            <label class="student-row">
+                <input type="checkbox" id="selectAll" onclick="toggleAll()">
+                <span>Assign to All</span>
+            </label>
+
+            <br><br>
+
+            <input type="text" id="searchBox" placeholder="Search student..." onkeyup="filterStudents()">
+
+            <br><br>
+
+            <div id="studentList">
+                <div th:each="student : ${students}" class="student-item">
+                    <label class="student-row">
+                        <input type="checkbox"
+                               name="studentIds"
+                               th:value="${student.id}"
+                               class="studentCheckbox">
+
+                        <span>
+                            <span th:text="${student.name}"></span>
+                            <small th:if="${student.email}" style="color: gray;">
+                                (<span th:text="${student.email}"></span>)
+                            </small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Assign Task</button>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function openCreateTaskModal() {
+        document.getElementById("taskModal").style.display = "flex";
+    }
+
+    function closeTaskModal() {
+        document.getElementById("taskModal").style.display = "none";
+    }
+
+    function toggleAll() {
+        let selectAll = document.getElementById("selectAll");
+        let checkboxes = document.getElementsByClassName("studentCheckbox");
+
+        for (let i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = selectAll.checked;
+        }
+    }
+
+    function filterStudents() {
+        let input = document.getElementById("searchBox").value.toLowerCase();
+        let students = document.getElementsByClassName("student-item");
+
+        for (let i = 0; i < students.length; i++) {
+            let text = students[i].innerText.toLowerCase();
+            students[i].style.display = text.includes(input) ? "" : "none";
+        }
+    }
+
+    function viewSubmissions(title) {
+        fetch("/api/task-submissions/" + title)
+            .then(res => res.json())
+            .then(data => {
+
+                let container = document.getElementById("submissionList");
+                container.innerHTML = "";
+
+                if(data.length === 0){
+                    container.innerHTML = "<p>No submissions yet</p>";
+                }
+
+                data.forEach(s => {
+                    container.innerHTML += `
+                        <div>
+                            <b>${s.studentName}</b> - ${s.status || 'PENDING'}
+                        </div>
+                    `;
+                });
+
+                document.getElementById("submissionModal").style.display = "flex";
+            });
+    }
+
+    function closeSubmissionModal() {
+        document.getElementById("submissionModal").style.display = "none";
+    }
+
+    function closeSuccess() {
+        document.getElementById("successMessage").style.display = "none";
+    }
+
+    setTimeout(() => {
+        let msg = document.getElementById("successMessage");
+        if(msg) msg.style.display = "none";
+    }, 3000);
+
+    function loadSubmissions() {
+
+    let title = document.getElementById("taskSelector").value;
+
+    if (!title) return;
+
+    fetch("/api/task-submissions/" + title)
+        .then(res => res.json())
+        .then(data => {
+
+            let list = document.getElementById("monitorList");
+            let summary = document.getElementById("summaryBox");
+
+            list.innerHTML = "";
+
+            let pending = 0, submitted = 0;
+
+            data.forEach(s => {
+
+                if (s.status === "SUBMITTED") submitted++;
+                else pending++;
+
+                list.innerHTML += `
+                    <div style="padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:6px;">
+                        <b>${s.studentName}</b> (${s.email})
+                        - <span style="color:${s.status === 'SUBMITTED' ? 'green' : 'orange'}">
+                            ${s.status || 'PENDING'}
+                          </span>
+                    </div>
+                `;
+            });
+
+            summary.innerHTML = `
+                Total Assigned: ${data.length} |
+                Submitted: ${submitted} |
+                Pending: ${pending}
+            `;
+        });
+}
+
+
+
+window.viewStudents = function(subject) {
+    fetch("/api/students-by-subject/" + subject)
+        .then(res => {
+            if (!res.ok) throw new Error("API failed");
+            return res.json();
+        })
+        .then(data => {
+
+            let list = document.getElementById("subjectStudentList");
+            list.innerHTML = "";
+
+            if (data.length === 0) {
+                list.innerHTML = "<li>No students found</li>";
+            } else {
+                data.forEach(student => {
+                    let li = document.createElement("li");
+                    li.innerText = student.name;
+                    list.appendChild(li);
+                });
+            }
+
+            document.getElementById("studentModal").style.display = "block";
+        })
+        .catch(err => console.error("Error:", err));
+};
+
+window.closeModal = function() {
+    document.getElementById("studentModal").style.display = "none";
+};
+
+</script>
+
+</script>
+
+<script th:src="@{/js/utils.js}"></script>
+<script th:src="@{/js/faculty.js}"></script>
+
+</body>
+</html>

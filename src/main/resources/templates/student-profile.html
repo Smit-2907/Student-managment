@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Student Profile</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<div class="profile-container">
+
+    <h2>Student Profile</h2>
+
+    <div class="profile-card">
+
+        <!-- Avatar -->
+        <div class="profile-avatar">
+            <img src="/images/default-avatar.png" alt="Student Avatar">
+        </div>
+
+        <!-- Student Info -->
+        <h2 th:text="${username}">Student Name</h2>
+
+        <div class="profile-details">
+            <p><b>Roll:</b> 101</p>
+            <p><b>Email:</b> student@mail.com</p>
+            <p><b>Department:</b> CSE</p>
+            <p><b>Semester:</b> 5</p>
+        </div>
+
+        <button class="edit-btn">Edit Profile</button>
+
+    </div>
+
+
+</div>
+
+</body>
+</html>

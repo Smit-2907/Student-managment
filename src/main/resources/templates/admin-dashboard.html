@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ADMIN---Dashboard</title>
+</head>
+<body>
+
+<h2>Admin Dashboard</h2>
+<div th:if="${param.success}" id="successBox" style="background:#d4edda; padding:15px; border-radius:8px; margin-bottom:15px;">
+
+    <p><strong>User Created Successfully!</strong></p>
+
+    <p>Email: <span th:text="${param.email}"></span></p>
+    <p>Password: <span th:text="${param.password}"></span></p>
+
+    <button onclick="closeMessage()">OK</button>
+</div>
+<div class="admin-card">
+
+    <h2>Register User</h2>
+
+    <form action="/admin/register" method="post" >
+
+        <input type="text" name="name" placeholder="Full Name" required>
+
+        <input type="email" name="email" placeholder="Email" required>
+
+        <select name="role" required>
+            <option value="">Select Role</option>
+            <option value="STUDENT">Student</option>
+            <option value="FACULTY">Faculty</option>
+        </select>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+</div>
+<script>
+    function closeMessage() {
+        document.getElementById("successBox").style.display = "none";
+    }
+</script>
+</body>
+</html>

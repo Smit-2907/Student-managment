@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Reports - Scholar Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body style="background:#f8fafc;">
+
+<div style="max-width:1200px; margin:40px auto; padding:20px;">
+    
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px;">
+        <div>
+            <h1 style="font-weight:800; color:var(--primary-dark); font-size:32px;">Summary Report</h1>
+            <p style="color:var(--text-muted);">Academic Performance & Engagement Data</p>
+        </div>
+        <a th:href="@{/faculty/dashboard}" class="btn btn-ghost">Return to Dashboard</a>
+    </div>
+
+    <!-- ATTENDANCE OVERALL SUMMARY -->
+    <div class="card" style="margin-bottom:40px; background:linear-gradient(135deg, white, #f1f5f9); border:none; box-shadow:var(--shadow-lg);">
+        <h2 style="font-weight:800; margin-bottom:20px;">📊 Attendance Statistics</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card" style="border-bottom:4px solid var(--secondary);">
+                <div class="stat-label">Total Student Presence</div>
+                <div class="stat-value" th:text="${totalPresent}">0</div>
+            </div>
+            <div class="stat-card" style="border-bottom:4px solid var(--danger);">
+                <div class="stat-label">Total Student Absence</div>
+                <div class="stat-value" th:text="${totalAbsent}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Average Engagement</div>
+                <div class="stat-value" th:text="${averageEngage} + '%'">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATTENDANCE PER STUDENT -->
+    <div class="card" style="margin-bottom:40px;">
+        <h3 style="font-weight:800; margin-bottom:24px;">Individual Attendance Breakdown</h3>
+        <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse:collapse; text-align:left;">
+                <thead>
+                    <tr style="border-bottom:2px solid #eee; color:var(--text-muted); font-size:12px; font-weight:700;">
+                        <th style="padding:12px;">STUDENT NAME</th>
+                        <th style="padding:12px;">PRESENT</th>
+                        <th style="padding:12px;">ABSENT</th>
+                        <th style="padding:12px;">RATE</th>
+                        <th style="padding:12px;">STATUS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="stat : ${studentStats}" style="border-bottom:1px solid #f1f5f9;">
+                        <td style="padding:12px; font-weight:600;" th:text="${stat.studentName}"></td>
+                        <td style="padding:12px; color:var(--secondary); font-weight:700;" th:text="${stat.presentCount}"></td>
+                        <td style="padding:12px; color:var(--danger); font-weight:700;" th:text="${stat.absentCount}"></td>
+                        <td style="padding:12px; font-weight:700;" th:text="${stat.percentage} + '%'"></td>
+                        <td style="padding:12px;">
+                            <div class="badge" th:classappend="${stat.percentage >= 75} ? 'badge-success' : 'badge-danger'" th:text="${stat.percentage >= 75 ? 'ELIGIBLE' : 'DEBARRED'}"></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- TASK REPORT -->
+    <div class="card">
+        <h3 style="font-weight:800; margin-bottom:24px;">Task Report - Overall Pulse</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Tasks Pending</div>
+                <div class="stat-value" th:text="${pendingTasks}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Tasks Completed</div>
+                <div class="stat-value" th:text="${completedTasks}">0</div>
+            </div>
+        </div>
+        
+        <div style="margin-top:30px; display:grid; gap:16px;">
+             <div th:each="task : ${tasks}" class="card" style="padding:15px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center; border:none;">
+                 <div>
+                    <b th:text="${task.title}"></b><br>
+                    <small style="color:var(--text-muted);" th:text="${task.description}"></small>
+                 </div>
+                 <div class="badge" th:classappend="${task.status == 'SUBMITTED'} ? 'badge-success' : 'badge-danger'" th:text="${task.status}"></div>
+             </div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

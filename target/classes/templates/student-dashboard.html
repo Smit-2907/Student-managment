@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Scholar Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div th:if="${param.submissionSuccess}" class="success-box">
+    ✅ Assignment submitted successfully!
+    <button onclick="this.parentElement.style.display='none'" class="btn btn-ghost" style="color:white; padding:4px 12px; margin-left:15px;">OK</button>
+</div>
+
+<div class="dashboard">
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="avatar">🎓</div>
+                <div class="header-info">
+                    <h1>Welcome, <span th:text="${username}"></span> 👋</h1>
+                    <p>Academic Overview & Progress</p>
+                </div>
+            </div>
+            
+            <div class="header-right" style="display:flex; gap:16px; align-items:center;">
+                <a href="javascript:void(0)" onclick="openSubjects()" class="btn btn-ghost">📘 My Subjects</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-ghost" style="color:var(--danger)">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+        <!-- STATS GRID -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Assigned Tasks</div>
+                <div class="stat-value" id="total-tasks">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Attendance Rate</div>
+                <div class="stat-value" id="attendance-percentage">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Current Status</div>
+                <div class="stat-value" style="font-size:24px; color:var(--secondary)">Active</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <!-- ATTENDANCE OVERVIEW -->
+            <div class="card attendance-card">
+                <div class="card-header">
+                    <h2 class="card-title">Attendance Insights</h2>
+                </div>
+                <div class="attendance-content">
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                    <div class="attendance-stats">
+                        <div class="stat-box">
+                            <small>Total Classes</small>
+                            <p id="totalClasses">0</p>
+                        </div>
+                        <div class="stat-box present">
+                            <small>Present</small>
+                            <p id="presentClasses">0</p>
+                        </div>
+                        <div class="stat-box absent">
+                            <small>Absent</small>
+                            <p id="absentClasses">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TASKS LIST -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Tasks</h2>
+                    <button class="btn btn-ghost" onclick="switchDashboardTab('tasks')">View All</button>
+                </div>
+                <div id="tasks-container" style="max-height:400px; overflow-y:auto;">
+                    <div th:each="task : ${tasks}" class="card" style="padding:15px; margin-bottom:10px; border-radius:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span th:text="${task.title}" style="font-weight:600;"></span>
+                            <div class="badge" th:classappend="${task.status == 'SUBMITTED'} ? 'badge-success' : 'badge-danger'" th:text="${task.status}"></div>
+                        </div>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:5px;" th:text="${task.description}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- SUBJECTS MODAL -->
+<div id="subjectsModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeSubjectModal()">×</span>
+        <h2>My Enrolled Subjects</h2>
+        <div id="subjectSelection" style="margin-top:20px;">
+            <div th:each="sub : ${subjects}" class="student-item" style="padding:10px; border-bottom:1px solid #eee;">
+                <label class="student-row" style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                    <input type="checkbox" class="subjectCheckbox" th:value="${sub.id}" style="width:18px; height:18px;">
+                    <span th:text="${sub.name}"></span>
+                </label>
+            </div>
+            <button onclick="saveSubjects()" class="btn btn-primary" style="width:100%; margin-top:20px;">Save Enrollment</button>
+        </div>
+        <div id="subjectCards" style="display:none; margin-top:20px;">
+            <div class="grid-2" id="subjectCardContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script th:src="@{/js/utils.js}"></script>
+<script th:src="@{/js/student.js}"></script>
+
+</body>
+</html>

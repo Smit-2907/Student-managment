@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - Scholar Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div th:if="${param.taskSuccess}" id="successMessage" class="success-box">
+    ✅ Task assigned successfully!
+    <button onclick="closeSuccess()" class="btn btn-ghost" style="color:white; padding:4px 12px; margin-left:15px;">OK</button>
+</div>
+
+<div class="dashboard">
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="avatar" style="background:linear-gradient(135deg, var(--secondary), #059669)">👨‍🏫</div>
+                <div class="header-info">
+                    <h1>Academic Hub</h1>
+                    <p th:text="'Prof. ' + ${username}"></p>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:12px;">
+                <a th:href="@{/faculty/reports}" class="btn btn-primary" style="background:var(--accent); box-shadow:none;">📊 View Insights</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-ghost" style="color:var(--danger)">Logout</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+        
+        <!-- TABS NAV -->
+        <div class="tabs-nav" style="margin-bottom:40px;">
+            <button class="tab-nav-btn active" onclick="switchFacultyTab('tasks')">Tasks</button>
+            <button class="tab-nav-btn" onclick="switchFacultyTab('attendance')">Attendance Logs</button>
+            <button class="tab-nav-btn" onclick="switchFacultyTab('subjects')">My Subjects</button>
+            <button class="tab-nav-btn" onclick="switchFacultyTab('students')">Students</button>
+        </div>
+
+        <!-- TASK PANEL -->
+        <div id="tasks-tab" class="tab-panel active">
+             <div class="card" style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; border:none; margin-bottom:30px;">
+                <div>
+                    <h3 style="font-weight:800;">Assignment Management</h3>
+                    <p style="font-size:14px; color:var(--text-muted);">Assign coursework and track student progress.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openCreateTaskModal()">+ New Assignment</button>
+            </div>
+            
+            <div id="tasks-container" class="grid-2"></div>
+        </div>
+
+        <!-- ATTENDANCE PANEL -->
+        <div id="attendance-tab" class="tab-panel">
+            <div class="card" style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; border:none; margin-bottom:30px;">
+                <div>
+                    <h3 style="font-weight:800;">Participation Logs</h3>
+                    <p style="font-size:14px; color:var(--text-muted);">Manage real-time and historical attendance data.</p>
+                </div>
+                <a th:href="@{/faculty/mark-attendance}" class="btn btn-success">Mark Attendance</a>
+            </div>
+            
+            <div id="attendance-list" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:20px;">
+                <div th:each="record : ${attendanceRecords}" class="card" style="padding:20px; border-left:4px solid var(--primary);">
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <b th:text="${record.student.name}"></b><br>
+                            <small th:text="${record.sessionName}" style="color:var(--text-muted);"></small>
+                        </div>
+                        <div class="badge" th:classappend="${record.status == 'Present'} ? 'badge-success' : 'badge-danger'" th:text="${record.status}"></div>
+                    </div>
+                    <div style="margin-top:12px; font-size:12px; font-weight:700;" th:text="${record.date}"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBJECTS PANEL -->
+        <div id="subjects-tab" class="tab-panel">
+            <h3 style="font-weight:800; margin-bottom:24px;">My Assigned Subjects</h3>
+            <div class="grid-3">
+                <div th:each="sub : ${assignedSubjects}" class="card" style="background:var(--primary); color:white; border:none; padding:30px; text-align:center;">
+                    <div style="font-size:32px; margin-bottom:12px;">📚</div>
+                    <h4 style="font-weight:800; font-size:20px;" th:text="${sub.name}"></h4>
+                    <p style="opacity:0.8; font-size:12px; margin-top:8px;">Active Curriculum</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- STUDENT LIST PANEL -->
+        <div id="students-tab" class="tab-panel">
+            <h3 style="font-weight:800; margin-bottom:24px;">Management Roster</h3>
+            <div id="students-container" class="grid-2"></div>
+        </div>
+    </main>
+</div>
+
+<!-- CREATE TASK MODAL -->
+<div id="taskModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeTaskModal()">×</span>
+        <h2 style="font-weight:800;">Create Task</h2>
+        <form action="/faculty/assign-task" method="post" style="margin-top:20px;">
+            <label>Title</label>
+            <input type="text" name="title" required>
+            <label>Description</label>
+            <textarea name="description" rows="3"></textarea>
+            
+            <div class="grid-2">
+                <div>
+                    <label>Deadline</label>
+                    <input type="date" name="deadline" required>
+                </div>
+                <div>
+                    <label>Priority</label>
+                    <select name="priority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; margin-top:20px;">Assign to All Students</button>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/utils.js}"></script>
+<script th:src="@{/js/faculty.js}"></script>
+<script>
+    function closeSuccess() { document.getElementById("successMessage").style.display = "none"; }
+    function openCreateTaskModal() { document.getElementById("taskModal").style.display = "flex"; }
+    function closeTaskModal() { document.getElementById("taskModal").style.display = "none"; }
+</script>
+
+</body>
+</html>

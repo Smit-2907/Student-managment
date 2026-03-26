@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Scholar Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- HEADER -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="avatar" style="background:#1e293b; color:white;">⚙️</div>
+                <div class="header-info">
+                    <h1>System Administration</h1>
+                    <p>User Management & Enrollment Services</p>
+                </div>
+            </div>
+            
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-ghost" style="color:var(--danger)">Logout</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="dashboard-main">
+        
+        <div th:if="${param.success}" class="success-box" style="margin-bottom:32px;">
+            <div style="flex:1;">
+                <b style="font-size:18px;">✅ User Provisioned Successfully!</b><br>
+                <p style="font-size:14px; opacity:0.9;">Credentials for <span th:text="${param.email}"></span>: <br> 
+                   <b>Password:</b> <span th:text="${param.password}" style="background:rgba(255,255,255,0.2); padding:2px 8px; border-radius:4px;"></span>
+                </p>
+            </div>
+            <button onclick="closeSuccess()" class="btn btn-ghost" style="color:white; border:1px solid rgba(255,255,255,0.4);">Dismiss</button>
+        </div>
+
+        <div class="admin-card">
+            <h2 style="font-weight:800; text-align:center;">Register New User</h2>
+            <p style="text-align:center; color:var(--text-muted); margin-bottom:30px; font-size:14px;">Define roles and generate system credentials.</p>
+
+            <form action="/admin/register" method="post" id="adminRegForm">
+                <div class="form-group">
+                    <label style="font-weight:700; font-size:13px;">FULL NAME</label>
+                    <input type="text" name="name" placeholder="e.g. Michael Scott" required>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-weight:700; font-size:13px;">WORK EMAIL</label>
+                    <input type="email" name="email" placeholder="names@college.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-weight:700; font-size:13px;">ASSIGN ROLE</label>
+                    <select name="role" required>
+                        <option value="">Select organizational role...</option>
+                        <option value="STUDENT">🎓 Student Enrollment</option>
+                        <option value="FACULTY">👨‍🏫 Faculty Member</option>
+                    </select>
+                </div>
+
+                <div style="margin: 20px 0; display:flex; gap:10px; align-items:center;">
+                    <input type="checkbox" name="sendEmail" id="sendEmail" style="width:20px; height:20px; margin:0;">
+                    <label for="sendEmail" style="font-size:14px; font-weight:600; cursor:pointer;">Auto-dispatch credentials via email</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:14px; margin-top:10px;">
+                    Generate User Account
+                </button>
+            </form>
+        </div>
+
+        <!-- QUICK STATS -->
+        <div class="stats-grid" style="margin-top:60px;">
+            <div class="stat-card" style="border-left:5px solid var(--primary);">
+                <div class="stat-label">Security Protocol</div>
+                <div class="stat-value" style="font-size:24px;">Active-AES256</div>
+            </div>
+            <div class="stat-card" style="border-left:5px solid var(--secondary);">
+                <div class="stat-label">System Health</div>
+                <div class="stat-value" style="font-size:24px;">99.8% Sync</div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    function closeSuccess() {
+        document.querySelector(".success-box").style.display = "none";
+    }
+</script>
+
+</body>
+</html>

@@ -20,9 +20,18 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        System.out.println("LOGIN ATTEMPT: " + email);
+        System.out.println("----------------------------------------------");
+        System.out.println("🔍 LOGIN ATTEMPT: " + email);
+        
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+                .orElseThrow(() -> {
+                    System.out.println("❌ USER NOT FOUND: " + email);
+                    return new UsernameNotFoundException("User not found");
+                });
+
+        System.out.println("✅ USER FOUND! ROLE: " + user.getRole());
+        System.out.println("📍 PASSWORD HASH IN DB: " + user.getPassword());
+        System.out.println("----------------------------------------------");
 
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),

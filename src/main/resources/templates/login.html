@@ -1,116 +1,113 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Scholar Portal</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholar Portal - Academic Intelligence</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
-
 <body>
 
 <div class="main-container">
-
     <!-- LEFT PANEL -->
     <div class="left-panel">
-        <img th:src="@{/images/logo.png}" class="main-logo" alt="Logo">
+        <div class="main-logo">
+            <img th:src="@{/images/logo.png}" width="80" alt="Scholar">
+        </div>
         <h2>Scholar Portal</h2>
-        <p>Smart Student Attendance & Task Management</p>
+        <p>A unified platform for student engagement, automated attendance, and academic task tracking.</p>
+        
+        <div style="margin-top: 40px; display: flex; gap: 20px;">
+             <div style="text-align: center;">
+                <div style="font-weight: 800; font-size: 24px;">10k+</div>
+                <div style="font-size: 12px; opacity: 0.7;">Students</div>
+             </div>
+             <div style="text-align: center;">
+                <div style="font-weight: 800; font-size: 24px;">99%</div>
+                <div style="font-size: 12px; opacity: 0.7;">Uptime</div>
+             </div>
+        </div>
     </div>
 
     <!-- RIGHT PANEL -->
     <div class="right-panel">
-
         <div class="form-card">
+            <h3 style="font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--primary-dark);">Get Started</h3>
+            <p style="color: var(--text-muted); margin-bottom: 32px; font-size: 14px;">Log in or create a new account to continue.</p>
 
-            <!-- Tabs -->
-            <div class="tabs">
-            <button type="button" class="tab-btn active" onclick="showLogin()">Login</button>
-            <button type="button" class="tab-btn" onclick="showRegister()">Register</button>
+            <div class="tabs-nav" style="width: 100%; margin-bottom: 24px;">
+                <button type="button" class="tab-nav-btn active" onclick="showLogin(this)" style="flex: 1;">Login</button>
+                <button type="button" class="tab-nav-btn" onclick="showRegister(this)" style="flex: 1;">Register</button>
             </div>
-
 
             <!-- LOGIN FORM -->
             <div id="loginForm">
-                <form th:action="@{/login}"  method="post">
-
-                    <input type="text" name="username" placeholder="Username" required>
-                    <input type="password" name="password" placeholder="Password" required>
-
-                    <button type="submit" class="primary-btn">
-                        Login
+                <form th:action="@{/login}" method="post">
+                    <div th:if="${param.error}" style="padding: 12px; background: #fee2e2; color: #991b1b; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 600;">
+                        ⚠️ Invalid email or password.
+                    </div>
+                    
+                    <label style="font-size:13px; font-weight:600; margin-bottom:6px; display:block;">Email Address</label>
+                    <input type="text" name="username" placeholder="name@college.com" required>
+                    
+                    <label style="font-size:13px; font-weight:600; margin-bottom:6px; display:block;">Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 14px;">
+                        Start Session
                     </button>
-
                 </form>
-<!--                <button type="button" onclick="showRegister()" class="primary-btn">-->
-<!--                    Create Account-->
-<!--                </button>-->
             </div>
 
             <!-- REGISTER FORM -->
             <div id="registerForm" style="display:none;">
                 <form th:action="@{/register}" method="post">
-
-                    <input type="text"  placeholder="Full Name" required>
-                    <input type="email"  placeholder="Email" required>
-                    <input type="password"  placeholder="Password" required>
-
+                    <label style="font-size:13px; font-weight:600; margin-bottom:6px; display:block;">Full Name</label>
+                    <input type="text" name="name" placeholder="John Doe" required>
+                    
+                    <label style="font-size:13px; font-weight:600; margin-bottom:6px; display:block;">Email</label>
+                    <input type="email" name="email" placeholder="john@college.com" required>
+                    
+                    <label style="font-size:13px; font-weight:600; margin-bottom:6px; display:block;">Role</label>
                     <select name="role" required>
-                        <option value="">Select Role</option>
-                        <option value="ADMIN">Admin</option>
-                        <option value="STUDENT">Student</option>
-                        <option value="FACULTY">Faculty</option>
+                        <option value="">Choose your path...</option>
+                        <option value="ROLE_STUDENT">Student</option>
+                        <option value="ROLE_FACULTY">Faculty</option>
+                        <option value="ROLE_ADMIN">Admin</option>
                     </select>
-
-                    <button type="button" class="primary-btn">
-                        Register
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 14px;">
+                        Create Account
                     </button>
-
-
-
                 </form>
-<!--                <button type="button" onclick="showLogin()" class="primary-btn">-->
-<!--                    Back to Login-->
-<!--                </button>-->
             </div>
-
-
-
         </div>
-
     </div>
-
 </div>
 
 <script>
-    function showLogin() {
+    function showLogin(btn) {
         document.getElementById("loginForm").style.display = "block";
         document.getElementById("registerForm").style.display = "none";
-
-        document.querySelectorAll(".tab-btn").forEach(btn =>
-            btn.classList.remove("active")
-        );
-        document.querySelectorAll(".tab-btn")[0].classList.add("active");
+        document.querySelectorAll(".tab-nav-btn").forEach(b => b.classList.remove("active"));
+        if(btn) btn.classList.add("active");
     }
 
-    function showRegister() {
+    function showRegister(btn) {
         document.getElementById("loginForm").style.display = "none";
         document.getElementById("registerForm").style.display = "block";
-
-        document.querySelectorAll(".tab-btn").forEach(btn =>
-            btn.classList.remove("active")
-        );
-        document.querySelectorAll(".tab-btn")[1].classList.add("active");
+        document.querySelectorAll(".tab-nav-btn").forEach(b => b.classList.remove("active"));
+        if(btn) btn.classList.add("active");
     }
 
-    // Fix: if page reloads with ?error stay on login
     window.onload = function () {
         const params = new URLSearchParams(window.location.search);
         if (params.has("error")) {
-            showLogin();
+            showLogin(null);
         }
     };
 </script>
-
 
 </body>
 </html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance - Scholar Portal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body style="background:#f1f5f9;">
+
+<div style="max-width:900px; margin:40px auto; padding:20px;">
+    
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px;">
+        <h1 style="font-weight:800; font-size:28px; color:var(--primary-dark);">Mark Attendance</h1>
+        <a th:href="@{/faculty/dashboard}" class="btn btn-ghost">Back to Dashboard</a>
+    </div>
+
+    <div class="card" style="padding:40px;">
+        <form th:action="@{/faculty/save-attendance}" method="post">
+            
+            <div class="grid-2" style="margin-bottom:30px;">
+                <div>
+                    <label style="font-weight:700; margin-bottom:6px; display:block;">Select Session / Subject</label>
+                    <select name="sessionName" required>
+                        <option value="">-- Choose Subject --</option>
+                        <option th:each="sub : ${subjects}" th:value="${sub.name}" th:text="${sub.name}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight:700; margin-bottom:6px; display:block;">Attendance Date</label>
+                    <input type="date" name="date" th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom:20px; font-weight:800; border-bottom:1px solid #eee; padding-bottom:10px;">Select Students</h3>
+
+            <div style="max-height:500px; overflow-y:auto; border:1px solid #eee; border-radius:16px; padding:10px; background:#f8fafc;">
+                <div th:each="student : ${students}" class="card" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:15px; background:white;">
+                    <div>
+                        <b th:text="${student.name}"></b><br>
+                        <small th:text="${student.email}"></small>
+                    </div>
+                    
+                    <input type="hidden" name="studentIds" th:value="${student.id}">
+                    
+                    <div class="attendance-toggle">
+                        <label>
+                            <input type="radio" th:name="'statuses[' + ${studentStat.index} + ']'" value="Present" checked style="display:none;">
+                            <span onclick="toggleStatus(this, 'Present')">Present</span>
+                        </label>
+                        <label>
+                            <input type="radio" th:name="'statuses[' + ${studentStat.index} + ']'" value="Absent" style="display:none;">
+                            <span onclick="toggleStatus(this, 'Absent')">Absent</span>
+                        </label>
+                        <input type="hidden" name="statuses" th:id="'status_' + ${student.id}" value="Present">
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:40px;">
+                <button type="submit" class="btn btn-primary" style="width:100%; padding:16px; font-size:18px;">Finalize Attendance</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/faculty.js}"></script>
+</body>
+</html>

@@ -79,13 +79,20 @@ public class StudentApiController {
     }
     // -------- ATTENDANCE --------
     @GetMapping("/attendance")
-    public Map<String, Object> getAttendance() {
+    public Map<String, Object> getAttendance(Authentication authentication) {
 
-        List<Attendance> records = attendanceRepository.findAllByOrderByDateDesc();
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email).orElse(null);
+        Student student = studentRepository.findByUser(user);
+
+        // 🔥 ONLY FOR THIS STUDENT
+        List<Attendance> records = attendanceRepository.findByStudentId(student.getId());
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy");
-
         Map<String, List<Map<String, String>>> grouped = new LinkedHashMap<>();
+
+        int presentCount = 0;
+        int absentCount = 0;
 
         for (Attendance record : records) {
 
@@ -93,45 +100,43 @@ public class StudentApiController {
                     ? record.getDate().format(formatter)
                     : "No Date";
 
+            if ("Present".equalsIgnoreCase(record.getStatus())) {
+                presentCount++;
+            } else if ("Absent".equalsIgnoreCase(record.getStatus())) {
+                absentCount++;
+            }
+
             grouped.putIfAbsent(formattedDate, new ArrayList<>());
 
             Map<String, String> session = new HashMap<>();
-            session.put("sessionName", record.getSessionName());
+            session.put("sessionName", record.getSessionName() != null ? record.getSessionName() : "Session");
             session.put("status", record.getStatus());
 
             grouped.get(formattedDate).add(session);
         }
 
         List<Map<String, Object>> formattedRecords = new ArrayList<>();
-
-        int presentCount = 0;
-        int totalCount = records.size();
-
         for (String date : grouped.keySet()) {
-
             Map<String, Object> dayRecord = new HashMap<>();
             dayRecord.put("date", date);
             dayRecord.put("sessions", grouped.get(date));
-
             formattedRecords.add(dayRecord);
-
-            for (Map<String, String> session : grouped.get(date)) {
-                if ("Present".equalsIgnoreCase(session.get("status"))) {
-                    presentCount++;
-                }
-            }
         }
 
+        int totalCount = presentCount + absentCount;
         int percentage = totalCount == 0 ? 0 :
                 (int) ((presentCount * 100.0) / totalCount);
 
         Map<String, Object> response = new HashMap<>();
         response.put("records", formattedRecords);
         response.put("percentage", percentage);
+        response.put("presentCount", presentCount);
+        response.put("absentCount", absentCount);
+        response.put("totalCount", totalCount);
 
         return response;
     }
-    @GetMapping("/api/student/status-summary")
+    @GetMapping("/status-summary")
     @ResponseBody
     public Map<String, Integer> getStatusSummary(Authentication authentication) {
 

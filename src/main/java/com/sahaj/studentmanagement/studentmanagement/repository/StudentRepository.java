@@ -13,6 +13,7 @@ import java.util.List;
 public interface StudentRepository extends JpaRepository<Student, Long> {
 
     Student findByUser(User user);
+    Student findByEmail(String email);
 
     @Query("SELECT s FROM Student s JOIN s.subjects sub WHERE sub.name = :subject")
     List<Student> findStudentsBySubjectName(@Param("subject") String subject);

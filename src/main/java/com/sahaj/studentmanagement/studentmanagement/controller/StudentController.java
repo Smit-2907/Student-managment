@@ -90,7 +90,7 @@ public class StudentController {
             taskRepository.save(task);
         }
 
-        return "redirect:/student/dashboard";
+        return "redirect:/student/dashboard?submissionSuccess=true";
     }
 
     // ✅ ADD THIS API

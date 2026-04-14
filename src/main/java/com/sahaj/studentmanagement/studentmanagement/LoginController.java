@@ -18,15 +18,18 @@ public class LoginController {
     private final UserRepository userRepository;
     private final FacultyRepository facultyRepository;
     private final StudentRepository studentRepository;
+    private final com.sahaj.studentmanagement.studentmanagement.services.EmailService emailService;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     public LoginController(UserRepository userRepository,
                            FacultyRepository facultyRepository,
                            StudentRepository studentRepository,
+                           com.sahaj.studentmanagement.studentmanagement.services.EmailService emailService,
                            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.facultyRepository = facultyRepository;
         this.studentRepository = studentRepository;
+        this.emailService = emailService;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -45,6 +48,12 @@ public class LoginController {
         System.out.println("📧 EMAIL: " + user.getEmail());
         System.out.println("🔑 GENERATED PASSWORD: " + rawPassword);
         System.out.println("----------------------------------------------");
+
+        // 🛡️ 1.5. CHECK DUPLICATE
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            System.err.println("❌ ERROR: Email already exists: " + user.getEmail());
+            return "redirect:/login?error=email_exists";
+        }
 
         // 🛡️ 2. ENCODE & SAVE
         user.setPassword(passwordEncoder.encode(rawPassword));
@@ -67,6 +76,9 @@ public class LoginController {
             student.setUser(savedUser);
             studentRepository.save(student);
         }
+
+        // 📧 3. SEND WELCOME EMAIL (ASYNC)
+        emailService.sendCredentials(savedUser.getEmail(), rawPassword);
 
         return "redirect:/login?registered";
     }

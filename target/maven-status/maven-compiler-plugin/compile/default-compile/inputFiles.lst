@@ -5,6 +5,7 @@ C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-sys
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\controller\StudentApiController.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\controller\StudentController.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\controller\TaskController.java
+C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\controller\TestEmailController.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\entity\Attendance.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\entity\Faculty.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\entity\Student.java
@@ -19,6 +20,7 @@ C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-sys
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\repository\TaskRepository.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\repository\UserRepository.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\SecurityConfig.java
+C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\service\EmailService.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\services\AttendanceService.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\services\AttendanceServiceImpl.java
 C:\Users\smits\OneDrive\Desktop\sahaj\student-task-and-attendance-management-system\src\main\java\com\sahaj\studentmanagement\studentmanagement\services\CustomUserDetailsService.java

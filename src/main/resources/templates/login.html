@@ -44,8 +44,9 @@
             <!-- LOGIN FORM -->
             <div id="loginForm">
                 <form th:action="@{/login}" method="post">
-                    <div th:if="${param.error}" style="padding: 12px; background: #fee2e2; color: #991b1b; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 600;">
-                        ⚠️ Invalid email or password.
+                    <div th:if="${param.error}" class="error-box" style="padding: 12px; background: #fee2e2; color: #991b1b; border-radius: 12px; margin-bottom: 16px; font-size: 13px; font-weight: 600;">
+                        <span th:if="${param.error[0] == 'email_exists'}">⚠️ This email is already registered!</span>
+                        <span th:unless="${param.error[0] == 'email_exists'}">⚠️ Invalid email or password.</span>
                     </div>
                     
                     <label style="font-size:13px; font-weight:600; margin-bottom:6px; display:block;">Email Address</label>
